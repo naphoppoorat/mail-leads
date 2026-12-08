@@ -325,7 +325,7 @@
 
   <script>
     // นำ Web App URL ที่ได้จากการ Deploy Google Apps Script มาวางแทนที่ตรงนี้
-    const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxdw64qzs-ufgv--w3wsJDhWSDMgplkiAgWDq-EYGvbv8LnDGx6-MU-zhzMrpM-uIfm/exec';
+    const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby6BpbbXSPxJL-lOvaL4w02X9kLtFPAAFgG4dcz_s2J0WFqjpoHudWZzqMxalFGRUeZ8Q/exec';
 
     // บังคับให้ติ๊กเลือก Checkbox ได้ทีละ 1 เพจ และไฮไลต์การ์ดที่เลือก
     function handlePageCheckbox(clickedBox) {
