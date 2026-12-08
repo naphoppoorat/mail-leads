@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกลูกค้า & ส่งอีเมล Corporate Policy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #003781;
+      --primary-hover: #002659;
+      --accent: #0066cc;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #d8e1eb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: 'Sarabun', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 55, 129, 0.08);
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 0 0 24px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .quick-paste-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .quick-paste-box label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    .btn-parse {
+      margin-top: 10px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-parse:hover { background: #cbd5e1; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .container { padding: 20px 18px; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .req { color: #dc2626; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* ส่วน Checkbox เลือกเพจ */
+    .page-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .page-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+    }
+
+    .checkbox-card:hover {
+      border-color: var(--accent);
+      background: #f8fbff;
+    }
+
+    .checkbox-card.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .checkbox-card input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .checkbox-label-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover { background: var(--primary-hover); }
+    .btn-submit:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border);
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #e2e8f0; }
+
+    .status-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .status-box.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #a7f3d0;
+    }
+    .status-box.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>บันทึกข้อมูลลูกค้า & ส่งอีเมลนำเสนอ</h1>
+    <p class="subtitle">บันทึกข้อมูลลงชีต <strong>send_mail</strong> และส่งอีเมล Corporate Policy พร้อมเอกสารแนบ 2 ฉบับอัตโนมัติ</p>
+
+    <!-- ส่วนวางข้อความหลากหลายรูปแบบเพื่อแกะข้อมูลอัตโนมัติ -->
+    <div class="quick-paste-box">
+      <label for="rawText">วางข้อความที่ลูกค้าส่งมา (ไม่บังคับ - ช่วยแยกข้อมูลลง 4 ช่องอัตโนมัติ)</label>
+      <textarea id="rawText" placeholder="ตัวอย่าง:&#10;คุณสมชาย ใจดี&#10;โทร 081-234-5678&#10;somchai@company.co.th&#10;บริษัท เอบีซี จำกัด"></textarea>
+      <button type="button" class="btn-parse" onclick="parseRawText()">ดึงข้อมูลลงช่องด้านล่าง</button>
+    </div>
+
+    <form id="leadForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fullName">1. Full Name <span class="req">*</span></label>
+          <input type="text" id="fullName" required placeholder="เช่น สมชาย ใจดี" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">2. Email <span class="req">*</span></label>
+          <input type="email" id="email" required placeholder="เช่น somchai@company.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">3. Phone number</label>
+          <input type="tel" id="phone" placeholder="เช่น 081-234-5678" />
+        </div>
+
+        <div class="form-group">
+          <label for="company">4. Company</label>
+          <input type="text" id="company" placeholder="เช่น บริษัท ตัวอย่าง จำกัด" />
+        </div>
+      </div>
+
+      <!-- ส่วนเลือกเพจด้วย Checkbox -->
+      <div class="page-section">
+        <span class="page-section-title">เลือกเพจที่ลูกค้าทักเข้ามา <span class="req">*</span></span>
+        <div class="checkbox-group">
+          <label class="checkbox-card" id="cardPage1">
+            <input
+              type="checkbox"
+              name="pageSource"
+              value="Nut Life Insurance for Business Owners"
+              onchange="handlePageCheckbox(this)"
+            />
+            <span class="checkbox-label-text">Nut Life Insurance for Business Owners</span>
+          </label>
+
+          <label class="checkbox-card" id="cardPage2">
+            <input
+              type="checkbox"
+              name="pageSource"
+              value="Beyond Wealth - เหนือทรัพย์ วางแผนการเงิน"
+              onchange="handlePageCheckbox(this)"
+            />
+            <span class="checkbox-label-text">Beyond Wealth - เหนือทรัพย์ วางแผนการเงิน</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="submitBtn" class="btn-submit">เพิ่มข้อมูลลูกค้า & ส่งอีเมลทันที</button>
+        <button type="button" class="btn-reset" onclick="resetForm()">ล้างข้อมูล</button>
+      </div>
+
+      <div id="statusBox" class="status-box"></div>
+    </form>
+  </div>
+
+  <script>
+    // นำ Web App URL ที่ได้จากการ Deploy Google Apps Script มาวางแทนที่ตรงนี้
+    const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxdw64qzs-ufgv--w3wsJDhWSDMgplkiAgWDq-EYGvbv8LnDGx6-MU-zhzMrpM-uIfm/exec';
+
+    // บังคับให้ติ๊กเลือก Checkbox ได้ทีละ 1 เพจ และไฮไลต์การ์ดที่เลือก
+    function handlePageCheckbox(clickedBox) {
+      const boxes = document.querySelectorAll('input[name="pageSource"]');
+      boxes.forEach((box) => {
+        if (box !== clickedBox) {
+          box.checked = false;
+        }
+        const card = box.closest('.checkbox-card');
+        if (box.checked) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+    }
+
+    // ฟังก์ชันช่วยแยกข้อมูล 4 รายการจากข้อความที่วางรวดเดียว
+    function parseRawText() {
+      const text = document.getElementById('rawText').value.trim();
+      if (!text) return;
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      // 1. หา Email
+      const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if (emailMatch) {
+        document.getElementById('email').value = emailMatch[0];
+      }
+
+      // 2. หาเบอร์โทร (ขึ้นต้นด้วย 0 หรือ +66)
+      const phoneMatch = text.match(/(?:\+66|0)[0-9\s\-]{7,12}[0-9]/);
+      if (phoneMatch) {
+        document.getElementById('phone').value = phoneMatch[0].trim();
+      }
+
+      // 3. หาชื่อบริษัท (มีคำว่า บริษัท, บจก, บมจ, หจก, Co., Ltd., Corp, Inc)
+      const companyLine = lines.find(l =>
+        /(บริษัท|บจก|บมจ|หจก|ห้างหุ้นส่วน|Co\.,?\s*Ltd|Limited|Corp|Inc\.)/i.test(l)
+      );
+      if (companyLine) {
+        const cleanCompany = companyLine.replace(/^(บริษัท|ชื่อบริษัท|Company)\s*[:：\-]?\s*/i, '');
+        document.getElementById('company').value = companyLine.startsWith('บริษัท') ? companyLine : cleanCompany;
+      }
+
+      // 4. หาชื่อคน (บรรทัดที่เหลือซึ่งไม่ใช่ email, เบอร์โทร, หรือบริษัท)
+      const nameLine = lines.find(l => {
+        if (emailMatch && l.includes(emailMatch[0])) return false;
+        if (phoneMatch && l.includes(phoneMatch[0].trim())) return false;
+        if (companyLine && l === companyLine) return false;
+        return true;
+      });
+
+      if (nameLine) {
+        const cleanName = nameLine
+          .replace(/^(ชื่อ-นามสกุล|ชื่อ-สกุล|ชื่อ|Full\s*Name|Name)\s*[:：\-]?\s*/i, '')
+          .replace(/^คุณ\s*/i, '')
+          .trim();
+        document.getElementById('fullName').value = cleanName;
+      }
+    }
+
+    function showStatus(type, msg) {
+      const box = document.getElementById('statusBox');
+      box.className = 'status-box ' + type;
+      box.textContent = msg;
+    }
+
+    function resetForm() {
+      document.getElementById('leadForm').reset();
+      document.getElementById('rawText').value = '';
+      document.querySelectorAll('.checkbox-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('statusBox').style.display = 'none';
+    }
+
+    document.getElementById('leadForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const company = document.getElementById('company').value.trim();
+      const selectedPage = document.querySelector('input[name="pageSource"]:checked');
+
+      if (!selectedPage) {
+        showStatus('error', 'กรุณาติ๊กเลือกเพจที่ลูกค้าทักเข้ามาก่อนบันทึกครับ');
+        return;
+      }
+
+      if (APPS_SCRIPT_WEB_APP_URL === 'PUT_YOUR_WEB_APP_URL_HERE') {
+        showStatus('error', 'กรุณานำ Web App URL จาก Google Apps Script มาใส่ในตัวแปร APPS_SCRIPT_WEB_APP_URL ก่อนใช้งาน');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังบันทึกข้อมูลและส่งอีเมล...';
+      document.getElementById('statusBox').style.display = 'none';
+
+      const payload = {
+        fullName: fullName,
+        email: email,
+        phone: phone,
+        company: company,
+        pageSource: selectedPage.value
+      };
+
+      try {
+        const response = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showStatus(
+            'success',
+            `สำเร็จ! บันทึกคุณ ${fullName} ลงแถวที่ ${result.rowIndex} (สถานะอีเมล: ${result.emailStatus})`
+          );
+          document.getElementById('leadForm').reset();
+          document.getElementById('rawText').value = '';
+          document.querySelectorAll('.checkbox-card').forEach(c => c.classList.remove('selected'));
+        } else {
+          showStatus('error', result.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+        }
+      } catch (err) {
+        showStatus('error', 'เชื่อมต่อไม่สำเร็จ: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'เพิ่มข้อมูลลูกค้า & ส่งอีเมลทันที';
+      }
+    });
+  </script>
+</body>
+</html>
