@@ -71,7 +71,7 @@
 
     textarea {
       width: 100%;
-      min-height: 90px;
+      min-height: 85px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -100,8 +100,13 @@
       gap: 16px;
     }
 
+    .form-group.full-row {
+      grid-column: 1 / -1;
+    }
+
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
+      .form-group.full-row { grid-column: auto; }
       .container { padding: 20px 18px; }
     }
 
@@ -134,7 +139,6 @@
       border-color: var(--accent);
     }
 
-    /* ส่วน Checkbox เลือกเพจ */
     .page-section {
       margin-top: 22px;
       padding-top: 18px;
@@ -258,10 +262,9 @@
     <h1>บันทึกข้อมูลลูกค้า & ส่งอีเมลนำเสนอ</h1>
     <p class="subtitle">บันทึกข้อมูลลงชีต <strong>send_mail</strong> และส่งอีเมล Corporate Policy พร้อมเอกสารแนบ 2 ฉบับอัตโนมัติ</p>
 
-    <!-- ส่วนวางข้อความหลากหลายรูปแบบเพื่อแกะข้อมูลอัตโนมัติ -->
     <div class="quick-paste-box">
-      <label for="rawText">วางข้อความที่ลูกค้าส่งมา (ไม่บังคับ - ช่วยแยกข้อมูลลง 4 ช่องอัตโนมัติ)</label>
-      <textarea id="rawText" placeholder="ตัวอย่าง:&#10;คุณสมชาย ใจดี&#10;โทร 081-234-5678&#10;somchai@company.co.th&#10;บริษัท เอบีซี จำกัด"></textarea>
+      <label for="rawText">วางข้อความที่ลูกค้าส่งมา (ไม่บังคับ - ช่วยแยกข้อมูลลง 3 ช่องอัตโนมัติ)</label>
+      <textarea id="rawText" placeholder="ตัวอย่าง:&#10;คุณสมชาย ใจดี&#10;โทร 081-234-5678&#10;somchai@company.co.th"></textarea>
       <button type="button" class="btn-parse" onclick="parseRawText()">ดึงข้อมูลลงช่องด้านล่าง</button>
     </div>
 
@@ -277,18 +280,12 @@
           <input type="email" id="email" required placeholder="เช่น somchai@company.com" />
         </div>
 
-        <div class="form-group">
+        <div class="form-group full-row">
           <label for="phone">3. Phone number</label>
           <input type="tel" id="phone" placeholder="เช่น 081-234-5678" />
         </div>
-
-        <div class="form-group">
-          <label for="company">4. Company</label>
-          <input type="text" id="company" placeholder="เช่น บริษัท ตัวอย่าง จำกัด" />
-        </div>
       </div>
 
-      <!-- ส่วนเลือกเพจด้วย Checkbox -->
       <div class="page-section">
         <span class="page-section-title">เลือกเพจที่ลูกค้าทักเข้ามา <span class="req">*</span></span>
         <div class="checkbox-group">
@@ -324,10 +321,8 @@
   </div>
 
   <script>
-    // นำ Web App URL ที่ได้จากการ Deploy Google Apps Script มาวางแทนที่ตรงนี้
     const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxmDpOBZiU9-5K6oRTL5IijoewwIUCUdazOmuOlv209awyNIbFkbsUgobbp4DPqVrxs/exec';
 
-    // บังคับให้ติ๊กเลือก Checkbox ได้ทีละ 1 เพจ และไฮไลต์การ์ดที่เลือก
     function handlePageCheckbox(clickedBox) {
       const boxes = document.querySelectorAll('input[name="pageSource"]');
       boxes.forEach((box) => {
@@ -343,147 +338,115 @@
       });
     }
 
-    // ฟังก์ชันช่วยแยกข้อมูล 4 รายการจากข้อความที่วางรวดเดียว
-function parseLeadTextSmart(rawInput) {
-  const result = {
-    fullName: '',
-    email: '',
-    phone: '',
-    company: ''
-  };
+    function parseLeadTextSmart(rawInput) {
+      const result = {
+        fullName: '',
+        email: '',
+        phone: ''
+      };
 
-  if (!rawInput || !rawInput.trim()) {
-    return result;
-  }
-
-  let workingText = rawInput.replace(/\r\n?/g, '\n').trim();
-
-  // 1. สกัด Email ก่อน แล้วตัดออกจากข้อความทำงานเพื่อลดการปนเปื้อน
-  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-  const emailMatch = workingText.match(emailRegex);
-  if (emailMatch) {
-    result.email = emailMatch[0].trim();
-    workingText = workingText.replace(emailMatch[0], ' ');
-  }
-
-  // 2. สกัดเบอร์โทรศัพท์ (รองรับ 08x-xxx-xxxx, 02-xxx-xxxx, +66xxxxxxxxx หรือเลขติดกัน 9-10 หลักขึ้นต้นด้วย 0)
-  const phoneRegex = /(?:\+66[\s\-]?|0)(?:\d[\s\-]?){8,9}\d/;
-  const phoneMatch = workingText.match(phoneRegex);
-  if (phoneMatch) {
-    const candidatePhone = phoneMatch[0].trim();
-    // ตรวจให้แน่ใจว่าไม่ใช่เลขยาวผิดปกติที่ไม่มีวรรค/ขีด (เช่น เลข 13 หลัก)
-    const digitsOnly = candidatePhone.replace(/\D/g, '');
-    if (digitsOnly.length >= 9 && digitsOnly.length <= 12) {
-      result.phone = candidatePhone;
-      workingText = workingText.replace(phoneMatch[0], ' ');
-    }
-  }
-
-  // แตกเป็นส่วนย่อยตามขึ้นบรรทัดใหม่ และตัวคั่นยอดนิยมในฟอร์ม/แชท
-  const rawSegments = workingText
-    .split(/\n+|\s*[|•]\s*|\s+\/(?=\s*[ก-๙a-zA-Z])/)
-    .map(s => s.trim())
-    .filter(Boolean);
-
-  const labelPatterns = {
-    company: /^(?:ชื่อ\s*บริษัท|บริษัท|ชื่อ\s*กิจการ|กิจการ|ชื่อ\s*ร้าน|ร้าน|ชื่อ\s*องค์กร|องค์กร|หน่วยงาน|company\s*name|company|organization|business)\s*[:：=\-–—]?\s*/i,
-    name: /^(?:ชื่อ\s*[-–—]?\s*(?:สกุล|นามสกุล)|ชื่อ\s*จริง|ชื่อ\s*ลูกค้า|ชื่อ\s*ผู้\s*ติดต่อ|ผู้\s*ติดต่อ|ชื่อ|full\s*name|contact\s*name|name)\s*[:：=\-–—]?\s*/i,
-    emailLabel: /^(?:อี\s*เม[ลล์]|เม[ลล์]|e\s*[-–—]?\s*mail|email|mail)\s*[:：=\-–—]?\s*/i,
-    phoneLabel: /^(?:เบอร์\s*โทร(?:ศัพท์)?|เบอร์\s*ติดต่อ|เบอร์\s*มือ\s*ถือ|มือ\s*ถือ|โทร(?:ศัพท์)?|tel(?:ephone)?|phone|mobile|contact\s*no\.?)\s*[:：=\-–—]?\s*/i
-  };
-
-  const leftoverSegments = [];
-
-  for (const seg of rawSegments) {
-    // ล้างป้ายกำกับ email / phone ที่อาจหลงเหลือ
-    let cleaned = seg
-      .replace(labelPatterns.emailLabel, '')
-      .replace(labelPatterns.phoneLabel, '')
-      .trim();
-
-    if (!cleaned || /^[:：=\-–—]+$/.test(cleaned)) {
-      continue;
-    }
-
-    if (labelPatterns.company.test(cleaned)) {
-      const hasThaiCompanyPrefix = /^(บริษัท|ห้างหุ้นส่วน|ร้าน)/i.test(cleaned);
-      const stripped = cleaned.replace(labelPatterns.company, '').trim();
-      if (stripped && !result.company) {
-        result.company = hasThaiCompanyPrefix ? cleaned.trim() : stripped;
-      }
-      continue;
-    }
-
-    if (labelPatterns.name.test(cleaned)) {
-      const stripped = cleaned
-        .replace(labelPatterns.name, '')
-        .replace(/^(?:คุณ|นาย|นาง|นางสาว|น\.ส\.|ดร\.|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '')
-        .trim();
-      if (stripped && !result.fullName) {
-        result.fullName = stripped;
-      }
-      continue;
-    }
-
-    leftoverSegments.push(cleaned);
-  }
-
-  // 3. หากยังไม่พบ Company ให้ตรวจจากคำลงท้าย/คำบ่งชี้บริษัทในข้อความที่เหลือ
-  const companyKeywordRegex = /(?:บริษัท|บจก\.?|บมจ\.?|หจก\.?|หสม\.?|ห้างหุ้นส่วน|จำกัด|co\.?,?\s*ltd\.?|ltd\.?|limited|inc\.?|corp\.?|corporation|group|holding|studio|clinic|hospital)/i;
-
-  if (!result.company) {
-    const idx = leftoverSegments.findIndex(item => companyKeywordRegex.test(item));
-    if (idx !== -1) {
-      result.company = leftoverSegments[idx].trim();
-      leftoverSegments.splice(idx, 1);
-    }
-  }
-
-  // 4. หากยังไม่พบ Full Name ให้คัดกรองคำทักทาย/คีย์เวิร์ดทั่วไปออก แล้วเลือกส่วนที่เหมาะเป็นชื่อคน
-  const noiseRegex = /^(?:สวัสดี(?:ครับ|ค่ะ|คะ)?|หวัดดี|สนใจ(?:ครับ|ค่ะ|คะ)?|ขอ(?:รายละเอียด|ข้อมูล|ใบเสนอราคา)?|ทักมา(?:จาก)?(?:เพจ)?|เพจ|corporate\s*policy|key\s*man|ประกัน|วางแผน(?:ภาษี|การเงิน)|ขอบคุณ(?:ครับ|ค่ะ)?|[0-9\s\-+()]+)$/i;
-
-  if (!result.fullName) {
-    for (let i = 0; i < leftoverSegments.length; i++) {
-      let candidate = leftoverSegments[i]
-        .replace(/^(?:คุณ|นาย|นาง|นางสาว|น\.ส\.|ดร\.|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '')
-        .trim();
-
-      if (!candidate || noiseRegex.test(candidate)) {
-        continue;
+      if (!rawInput || !rawInput.trim()) {
+        return result;
       }
 
-      // ชื่อคนมักสั้นกว่าประโยคคำถาม/คำอธิบาย และไม่มีเครื่องหมายคำถาม
-      if (candidate.length <= 60 && !/[?？]/.test(candidate)) {
-        result.fullName = candidate;
-        leftoverSegments.splice(i, 1);
-        break;
+      let workingText = rawInput.replace(/\r\n?/g, '\n').trim();
+
+      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+      const emailMatch = workingText.match(emailRegex);
+      if (emailMatch) {
+        result.email = emailMatch[0].trim();
+        workingText = workingText.replace(emailMatch[0], ' ');
       }
+
+      const phoneRegex = /(?:\+66[\s\-]?|0)(?:\d[\s\-]?){8,9}\d/;
+      const phoneMatch = workingText.match(phoneRegex);
+      if (phoneMatch) {
+        const candidatePhone = phoneMatch[0].trim();
+        const digitsOnly = candidatePhone.replace(/\D/g, '');
+        if (digitsOnly.length >= 9 && digitsOnly.length <= 12) {
+          result.phone = candidatePhone;
+          workingText = workingText.replace(phoneMatch[0], ' ');
+        }
+      }
+
+      const rawSegments = workingText
+        .split(/\n+|\s*[|•]\s*|\s+\/(?=\s*[ก-๙a-zA-Z])/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const labelPatterns = {
+        companyLine: /^(?:ชื่อ\s*บริษัท|บริษัท|ชื่อ\s*กิจการ|กิจการ|ชื่อ\s*ร้าน|ร้าน|ชื่อ\s*องค์กร|องค์กร|หน่วยงาน|company\s*name|company|organization|business)\s*[:：=\-–—]?/i,
+        name: /^(?:ชื่อ\s*[-–—]?\s*(?:สกุล|นามสกุล)|ชื่อ\s*จริง|ชื่อ\s*ลูกค้า|ชื่อ\s*ผู้\s*ติดต่อ|ผู้\s*ติดต่อ|ชื่อ|full\s*name|contact\s*name|name)\s*[:：=\-–—]?\s*/i,
+        emailLabel: /^(?:อี\s*เม[ลล์]|เม[ลล์]|e\s*[-–—]?\s*mail|email|mail)\s*[:：=\-–—]?\s*/i,
+        phoneLabel: /^(?:เบอร์\s*โทร(?:ศัพท์)?|เบอร์\s*ติดต่อ|เบอร์\s*มือ\s*ถือ|มือ\s*ถือ|โทร(?:ศัพท์)?|tel(?:ephone)?|phone|mobile|contact\s*no\.?)\s*[:：=\-–—]?\s*/i
+      };
+
+      const leftoverSegments = [];
+
+      for (const seg of rawSegments) {
+        let cleaned = seg
+          .replace(labelPatterns.emailLabel, '')
+          .replace(labelPatterns.phoneLabel, '')
+          .trim();
+
+        if (!cleaned || /^[:：=\-–—]+$/.test(cleaned)) {
+          continue;
+        }
+
+        // ข้ามบรรทัดที่เป็นชื่อบริษัทหรือคำลงท้ายนิติบุคคล
+        if (
+          labelPatterns.companyLine.test(cleaned) ||
+          /(?:บริษัท|บจก\.?|บมจ\.?|หจก\.?|หสม\.?|ห้างหุ้นส่วน|จำกัด|co\.?,?\s*ltd\.?|ltd\.?|limited|inc\.?|corp\.?)/i.test(cleaned)
+        ) {
+          continue;
+        }
+
+        if (labelPatterns.name.test(cleaned)) {
+          const stripped = cleaned
+            .replace(labelPatterns.name, '')
+            .replace(/^(?:คุณ|นาย|นาง|นางสาว|น\.ส\.|ดร\.|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '')
+            .trim();
+          if (stripped && !result.fullName) {
+            result.fullName = stripped;
+          }
+          continue;
+        }
+
+        leftoverSegments.push(cleaned);
+      }
+
+      const noiseRegex = /^(?:สวัสดี(?:ครับ|ค่ะ|คะ)?|หวัดดี|สนใจ(?:ครับ|ค่ะ|คะ)?|ขอ(?:รายละเอียด|ข้อมูล|ใบเสนอราคา)?|ทักมา(?:จาก)?(?:เพจ)?|เพจ|corporate\s*policy|key\s*man|ประกัน|วางแผน(?:ภาษี|การเงิน)|ขอบคุณ(?:ครับ|ค่ะ)?|[0-9\s\-+()]+)$/i;
+
+      if (!result.fullName) {
+        for (const item of leftoverSegments) {
+          const candidate = item
+            .replace(/^(?:คุณ|นาย|นาง|นางสาว|น\.ส\.|ดร\.|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '')
+            .trim();
+
+          if (!candidate || noiseRegex.test(candidate)) {
+            continue;
+          }
+
+          if (candidate.length <= 60 && !/[?？]/.test(candidate)) {
+            result.fullName = candidate;
+            break;
+          }
+        }
+      }
+
+      return result;
     }
-  }
 
-  // 5. ถ้ายังเหลือชื่อบริษัทแต่ยังไม่ได้กรอก และมีข้อความสั้นๆ ที่ไม่ได้ใช้ ลองจับเป็นชื่อบริษัทสำรอง
-  if (!result.company && leftoverSegments.length > 0) {
-    const fallbackCompany = leftoverSegments.find(item => !noiseRegex.test(item) && item.length <= 80);
-    if (fallbackCompany) {
-      result.company = fallbackCompany.trim();
+    function parseRawText() {
+      const rawEl = document.getElementById('rawText');
+      if (!rawEl) return;
+
+      const parsed = parseLeadTextSmart(rawEl.value);
+
+      if (parsed.fullName) document.getElementById('fullName').value = parsed.fullName;
+      if (parsed.email)    document.getElementById('email').value = parsed.email;
+      if (parsed.phone)    document.getElementById('phone').value = parsed.phone;
     }
-  }
-
-  return result;
-}
-
-// ผูกกับปุ่มและช่องข้อความบนหน้าเว็บ
-function parseRawText() {
-  const rawEl = document.getElementById('rawText');
-  if (!rawEl) return;
-
-  const parsed = parseLeadTextSmart(rawEl.value);
-
-  if (parsed.fullName) document.getElementById('fullName').value = parsed.fullName;
-  if (parsed.email)    document.getElementById('email').value = parsed.email;
-  if (parsed.phone)    document.getElementById('phone').value = parsed.phone;
-  if (parsed.company)  document.getElementById('company').value = parsed.company;
-}
 
     function showStatus(type, msg) {
       const box = document.getElementById('statusBox');
@@ -504,7 +467,6 @@ function parseRawText() {
       const fullName = document.getElementById('fullName').value.trim();
       const email = document.getElementById('email').value.trim();
       const phone = document.getElementById('phone').value.trim();
-      const company = document.getElementById('company').value.trim();
       const selectedPage = document.querySelector('input[name="pageSource"]:checked');
 
       if (!selectedPage) {
@@ -526,7 +488,6 @@ function parseRawText() {
         fullName: fullName,
         email: email,
         phone: phone,
-        company: company,
         pageSource: selectedPage.value
       };
 
